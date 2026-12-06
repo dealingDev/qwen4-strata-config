@@ -1,0 +1,101 @@
+[
+ {
+  "target": 10000,
+  "run": 0,
+  "pt": 11017,
+  "ct": 128,
+  "ttft": 27.89833116531372,
+  "prefill": 394.8981727515497,
+  "decode": 53.027177248460504,
+  "reasoning": false,
+  "error": null
+ },
+ {
+  "target": 10000,
+  "run": 1,
+  "pt": 11016,
+  "ct": 128,
+  "ttft": 25.08940052986145,
+  "prefill": 439.0698768146627,
+  "decode": 52.85681534568109,
+  "reasoning": false,
+  "error": null
+ },
+ {
+  "target": 10000,
+  "run": 2,
+  "pt": 11018,
+  "ct": 128,
+  "ttft": 24.92334008216858,
+  "prefill": 442.0755791027718,
+  "decode": 52.22184011885966,
+  "reasoning": false,
+  "error": null
+ },
+ {
+  "target": 24000,
+  "run": 0,
+  "pt": 24448,
+  "ct": 18,
+  "ttft": 55.7855007648468,
+  "prefill": 438.2500768982232,
+  "decode": 49.56276048834875,
+  "reasoning": false,
+  "error": null
+ },
+ {
+  "target": 24000,
+  "run": 1,
+  "pt": 24446,
+  "ct": 17,
+  "ttft": 55.42158079147339,
+  "prefill": 441.09171284701097,
+  "decode": 48.70729620213108,
+  "reasoning": false,
+  "error": null
+ },
+ {
+  "target": 24000,
+  "run": 2,
+  "pt": 24448,
+  "ct": 17,
+  "ttft": 55.40659213066101,
+  "prefill": 441.24713431835335,
+  "decode": 50.15688885998958,
+  "reasoning": false,
+  "error": null
+ },
+ {
+  "target": 40000,
+  "run": 0,
+  "pt": 33166,
+  "ct": 18,
+  "ttft": 76.66934037208557,
+  "prefill": 432.5849138526743,
+  "decode": 48.11409754649248,
+  "reasoning": false,
+  "error": null
+ },
+ {
+  "target": 40000,
+  "run": 1,
+  "pt": 33167,
+  "ct": 25,
+  "ttft": 76.06428360939026,
+  "prefill": 436.0390767672395,
+  "decode": 46.28501827936274,
+  "reasoning": false,
+  "error": null
+ },
+ {
+  "target": 40000,
+  "run": 2,
+  "pt": 33165,
+  "ct": 17,
+  "ttft": 78.7360270023346,
+  "prefill": 421.21759584105797,
+  "decode": 48.7807257991241,
+  "reasoning": false,
+  "error": null
+ }
+]

@@ -1,0 +1,140 @@
+{
+ "manifest_version": 1,
+ "generated": "2026-12-06",
+ "purpose": "Machine-readable facts for the Qwen4-35B-A3B UD-IQ4_XS + Strata local setup. All sizes measured on the reference machine or taken from Strata source pins / GitHub release SHA256SUMS.txt; model SHA-256 additionally verified locally.",
+ "versions": {
+  "strata_app": "0.2.28",
+  "strata_control_terminal": "0.1.75.1",
+  "strata_control_newer_available": "0.1.75.2 (same release; measurements were made on 0.1.75.1)",
+  "engine": "strata-q4-lite 0.1.75.1-windows-x86_64-cuda-cuda13",
+  "engine_installed_bytes": 959630892,
+  "terminal_installed_bytes": 227293972,
+  "bundled_python": "3.12.15",
+  "llama_cpp_reference": { "version": "1.1.1-dev", "build": 12977, "commit": "1579b02545274244eb159d204218d8dfab37baf0" },
+  "cline": "4.1.28 (saoudrizwan.claude-dev)",
+  "strata_version_output": "strata 0.2.28 (build 0.1.75.1; python 3.12.15)"
+ },
+ "hardware_reference": {
+  "os": "Windows 11 26H2 x64, PowerShell 5.1",
+  "cpu": "AMD Ryzen 7 7800X3D (8c/16t)",
+  "ram_gb": 32,
+  "ram_visible_gib": 31.1,
+  "gpu": "NVIDIA GeForce RTX 5070, 12 GB, CUDA 13, sm_120 (Blackwell)",
+  "pagefile": "system managed",
+  "notes": [
+   "RAM 32 GB is tight: expert arena needs ~16.25 GiB AVAILABLE at engine start, else mmap fallback (~3x slower prompts).",
+   "All measurements are sm_120-specific: the engine enables 12 Blackwell perf switches (STRATA_SM120_PERF=0 disables). Other GPUs may behave differently.",
+   "commit free reached 0.56 GiB of 47.17 GiB limit; heavy-work threshold ~0.5 GiB."
+  ]
+ },
+ "downloads": {
+  "strata_installer": {
+   "file": "Strata-0.2.28-windows-x64-setup.exe",
+   "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.28/Strata-0.2.28-windows-x64-setup.exe",
+   "release_page": "https://github.com/Niko1221/Strata/releases/tag/v0.2.28",
+   "bytes": 104259262,
+   "sha256": "826fa7ee7ecf63f3fcde7a8555f033670ab85bc429a9f28d20b2f3e6e6ccf4b1",
+   "sha256_source": "release asset SHA256SUMS.txt (fetched 2026-12-06)"
+  },
+  "engine_package": {
+   "file": "strata-q4-lite-0.1.75.1-windows-x86_64-cuda-cuda13.tar.gz",
+   "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.28/strata-q4-lite-0.1.75.1-windows-x86_64-cuda-cuda13.tar.gz",
+   "bytes": 613451733,
+   "sha256": "09c07620d847c1baa2b82956fbd83fad15fd3d1831e06f42c0945c7934c5ab10",
+   "note": "normally fetched automatically by 'strata launch' / 'strata update' from the signed feed; manual install: strata components install-file <archive>"
+  },
+  "control_terminal_package": {
+   "file": "strata-control-0.1.75.1-windows-x86_64.zip",
+   "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.28/strata-control-0.1.75.1-windows-x86_64.zip",
+   "bytes": 63516272,
+   "sha256": "16ffcd8b9388c99cb4b1cd34ac424278001d5ae9b991131694838e1756ae612e"
+  },
+  "update_feed_default": "https://github.com/Niko1221/Strata/releases/latest/download/strata-feed.json",
+  "model": {
+   "repo": "unsloth/Qwen4-35B-A3B-GGUF",
+   "revision": "85a51187d937d87d799be9a10fa30732ee31432c",
+   "revision_source": "pinned in Strata source strata_control/qwen4_family.py",
+   "files": [
+    {
+     "name": "Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf",
+     "repo_path": "UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf",
+     "url": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/85a51187d937d87d799be9a10fa30732ee31432c/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf",
+     "bytes": 20516282464,
+     "sha256": "513d029c8c267ee07c9d6742dd9958629bb73d4046604524ce3a6734b813120c",
+     "sha256_verified_locally": true
+    },
+    {
+     "name": "Qwen4-35B-A3B-UD-IQ4_XS-00002-of-00002.gguf",
+     "repo_path": "UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00002-of-00002.gguf",
+     "url": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/85a51187d937d87d799be9a10fa30732ee31432c/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00002-of-00002.gguf",
+     "bytes": 11520258240,
+     "sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4",
+     "sha256_verified_locally": true,
+     "note": "PLE table shard; byte-identical across quants; Strata's own download name is Qwen4-35B-A3B-UD-Q4_K_XL-00002-of-00002.gguf (same bytes, same sha256). apply-config.ps1 accepts both names."
+    },
+    {
+     "name": "mmproj-BF16.gguf",
+     "repo_path": "mmproj-BF16.gguf",
+     "url": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/85a51187d937d87d799be9a10fa30732ee31432c/mmproj-BF16.gguf",
+     "bytes": 902822144,
+     "sha256": "db3ccef727493272bd338ca87a3e186caaf5fe442118de1c561f7e07ac15a70e",
+     "sha256_verified_locally": true
+    }
+   ],
+   "total_bytes": 32939362848,
+   "total_gb": 32.94,
+   "total_gib": 30.68,
+   "mtp_sidecar_needed": false,
+   "note": "Older handoff estimate '~34.7 GB' did not match disk; measured total is 32.94 GB."
+  },
+  "llama_cpp_reference_release": {
+   "url": "https://github.com/ggml-org/llama.cpp/releases/tag/b12977",
+   "windows_cuda13_assets": ["llama-b12977-bin-win-cuda-13.5-x64.zip", "cudart-llama-bin-win-cuda-13.5-x64.zip"],
+   "note": "exact archive used on the reference machine was not recorded; binary reports build 12977 commit 1579b0254"
+  }
+ },
+ "prepared_artifacts": {
+  "generation": "AUTOMATIC at custom-model setup (Strata setup.py install_qwen4_gguf step 6): tools/qwen4_split_gguf.py -> trunk view; tools/iq_pack.py --compat-bf16 -> pack; write_uniform_profile -> expert profile. Verified in source; reruns skip existing artifacts.",
+  "time_estimate": "a few minutes, one time (source wording; not precisely measured)",
+  "locations": {
+   "trunk_and_profile": "{STRATA_HOME}\\Strata-data\\models\\qwen4-35b-a3b\\prepared\\UD-IQ4_XS\\",
+   "pack": "{STRATA_HOME}\\Strata-data\\packs\\qwen4-35b-a3b-custom-<label-slug>\\"
+  },
+  "files": [
+   { "name": "trunk40-UD-IQ4_XS.gguf", "bytes": 19922402432, "gib": 18.55 },
+   { "name": "expert-profile-40x256.bin", "bytes": 81944 },
+   { "name": "pack (folder total: dense.bin 809652736 + tokenizer ~10.2 MB + indexes/json)", "bytes": 819996558 }
+  ],
+  "total_bytes_approx": 20742481005,
+  "disk_total_model_plus_prepared_gb_approx": 53.7
+ },
+ "config": {
+  "run_config_path": "{STRATA_HOME}\\install\\strata-qwen4-35b-a3b-custom-qwen4-ud-iq4-xs-local.json",
+  "template": "config/run-config.template.json",
+  "apply_script": "config/apply-config.ps1 (backup .bak-pre-apply-<timestamp>, -Rollback, -WhatIf)",
+  "import_note": "No dedicated import CLI/endpoint/UI in Strata (checked source). Mechanisms: 'strata serve --config <path>' reads any run-config JSON; run configs are discovered from {STRATA_HOME}\\install (strata_control/discovery.py; 'strata models list' verified live).",
+  "api": { "base_url": "http://127.0.0.1:8081/v1", "key": "local (local placeholder, not a secret)", "model_alias": "qwen4-local", "port_note": "8081 is the launcher's CLI override; run-config itself says port 8080" },
+  "engine_args": ["--pack <pack>", "--native <trunk>", "--native-dense-gguf <trunk>", "--ple-gguf <shard2>", "--expert-profile <profile>", "--expert-cache auto", "--prefill 4096", "--vram-reserve-mib 512", "--kv int8", "--vision", "--spec 2", "--max-context 131072", "--kv-resident 16384"],
+  "keys": { "effort": "high", "thinking": "on", "mtp": false, "drafting": "off", "sampling.temperature": 0.7, "aliases": ["qwen4-local"], "api_monitor": true, "vision.gpu": true, "vision.max_tokens": 4096, "vision.threads": 8 },
+  "server_adds": "--vram-elastic automatically when the GPU vision reader is used"
+ },
+ "bench_medians": {
+  "method": "bench/bench_both.py: targets 10k/24k/40k/80k, max_tokens 128, temperature 0, reasoning_effort off per request, streaming, UUID prefix (cold cache), adaptive ratio (real pt ~11.0k/24.6k/33.2k/66.1k), medians of 3. prefill~ = pt/ttft (estimate, not pure prefill).",
+  "strata_normal_hv_off": { "ttft_s": [2.37, 5.07, 7.12, 14.34], "prefill_approx_tps": [4640, 4850, 4659, 4608], "decode_tps": [145.4, 147.1, 145.0, 136.4], "file": "bench/bench_results_strata4.json" },
+  "strata_hv_on": { "ttft_s": [2.51, 5.63, 7.5, 15.15], "prefill_approx_tps": [4387, 4364, 4422, 4363], "decode_tps": [123.4, 117.0, 116.8, 113.4], "file": "bench/bench_results_strata.json" },
+  "strata_mmap_degraded": { "ttft_s": [8.22, 18.66, 24.02, 45.28], "prefill_approx_tps": [1340, 1317, 1381, 1459], "decode_tps": [38.5, 45.0, 47.4, 44.2], "file": "bench/bench_results_strata3.json" },
+  "strata_partial_conditions_unrecorded": { "targets": [10000, 24000], "ttft_s": [2.41, 5.42], "prefill_approx_tps": [4565, 4540], "decode_tps": [141.7, 145.7], "file": "bench/bench_results_strata2.json" },
+  "llama_cpp_b12977": { "ttft_s": [25.09, 55.42, 76.67], "prefill_approx_tps": [439, 441, 433], "decode_tps": [52.9, 49.6, 48.1], "target_80k": "absent (cause not established)", "early_stop": "ct 17-25 instead of 128 at 24k/40k (cause not established)", "file": "bench/bench_results_llama.json" },
+  "ratios_strata_over_llama": { "prefill": "~10.6-11.0x", "decode": "~2.75-3.01x", "ttft": "~10.6-10.9x" },
+  "vision": { "screenshot": "3640x1920", "prompt_tokens": 4117, "gpu_warm_wall_s": 12.29, "encoder_s": 0.09, "decode_tps": 138.8, "llama_wall_s": 114.8, "reader_warmup_s_approx": 19.6 },
+  "cline_agent": { "decode_median_tps": 121.0, "decode_range_tps": [95.8, 171.1], "thinking_tokens_per_turn": [1, 469], "max_completion_of_16384": 805, "prefix_cache_up_to": "98.9%" }
+ },
+ "not_proven": [
+  "Quality parity with llama.cpp on small-text verbatim tasks",
+  "Decode slowdown from the GPU vision reader (variance overlaps)",
+  "Cause of the one unexplained server death",
+  "Causes of llama.cpp bench anomalies (missing 80k, early stops)",
+  "That hypervisor disable specifically fixed the BSOD class; idle stability after disable",
+  "Behavior on other GPUs, <32 GB RAM, >128k context"
+ ]
+}

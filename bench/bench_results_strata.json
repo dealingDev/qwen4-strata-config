@@ -1,0 +1,134 @@
+[
+ {
+  "target": 10000,
+  "run": 0,
+  "pt": 11015,
+  "ct": 128,
+  "ttft": 2.5110108852386475,
+  "prefill": 4386.679510134075,
+  "decode": 123.35971113060539,
+  "reasoning": false,
+  "error": null
+ },
+ {
+  "target": 10000,
+  "run": 1,
+  "pt": 11013,
+  "ct": 128,
+  "ttft": 2.502542018890381,
+  "prefill": 4400.725309253001,
+  "decode": 117.42853244042286,
+  "reasoning": false,
+  "error": null
+ },
+ {
+  "target": 10000,
+  "run": 2,
+  "pt": 11016,
+  "ct": 128,
+  "ttft": 2.5130326747894287,
+  "prefill": 4383.548256459916,
+  "decode": 123.36713931302306,
+  "reasoning": false,
+  "error": null
+ },
+ {
+  "target": 24000,
+  "run": 0,
+  "pt": 24586,
+  "ct": 128,
+  "ttft": 5.654043674468994,
+  "prefill": 4348.392303904342,
+  "decode": 116.9959788690756,
+  "reasoning": false,
+  "error": null
+ },
+ {
+  "target": 24000,
+  "run": 1,
+  "pt": 24585,
+  "ct": 128,
+  "ttft": 5.633130311965942,
+  "prefill": 4364.358471838711,
+  "decode": 121.82153676144023,
+  "reasoning": false,
+  "error": null
+ },
+ {
+  "target": 24000,
+  "run": 2,
+  "pt": 24586,
+  "ct": 128,
+  "ttft": 5.614648818969727,
+  "prefill": 4378.9025445248535,
+  "decode": 111.30403152673128,
+  "reasoning": false,
+  "error": null
+ },
+ {
+  "target": 40000,
+  "run": 0,
+  "pt": 33169,
+  "ct": 128,
+  "ttft": 7.477596759796143,
+  "prefill": 4435.783456301843,
+  "decode": 118.63529081621859,
+  "reasoning": false,
+  "error": null
+ },
+ {
+  "target": 40000,
+  "run": 1,
+  "pt": 33169,
+  "ct": 128,
+  "ttft": 7.5010974407196045,
+  "prefill": 4421.8862989224135,
+  "decode": 116.24602641325215,
+  "reasoning": false,
+  "error": null
+ },
+ {
+  "target": 40000,
+  "run": 2,
+  "pt": 33167,
+  "ct": 128,
+  "ttft": 7.50058913230896,
+  "prefill": 4421.9193205947495,
+  "decode": 116.78088208405698,
+  "reasoning": false,
+  "error": null
+ },
+ {
+  "target": 80000,
+  "run": 0,
+  "pt": 66086,
+  "ct": 128,
+  "ttft": 15.147657871246338,
+  "prefill": 4362.786680404638,
+  "decode": 113.39127561952843,
+  "reasoning": false,
+  "error": null
+ },
+ {
+  "target": 80000,
+  "run": 1,
+  "pt": 66083,
+  "ct": 128,
+  "ttft": 15.157669067382812,
+  "prefill": 4359.70726806547,
+  "decode": 112.03955609606504,
+  "reasoning": false,
+  "error": null
+ },
+ {
+  "target": 80000,
+  "run": 2,
+  "pt": 66084,
+  "ct": 128,
+  "ttft": 15.14173698425293,
+  "prefill": 4364.3605795508065,
+  "decode": 115.71655043090938,
+  "reasoning": false,
+  "error": null
+ }
+]

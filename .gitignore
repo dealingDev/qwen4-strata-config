@@ -1,0 +1,36 @@
+# Model weights / prepared artifacts — never commit
+*.gguf
+*.bin
+*.safetensors
+*.strata
+*.part
+
+# Logs, crash dumps, symbol caches
+*.log
+*.dmp
+crash-*-analyze.txt
+crash-*-status.txt
+symbols/
+__pycache__/
+
+# BCD / registry backups
+bcd-backup*
+*.reg
+
+# Local corpus (regenerate with bench/build_corpus.py) and fresh bench results.
+# The five measured bench_results_*.json shipped with this repo are force-added;
+# new local runs stay out of git by default.
+corpus.txt
+bench/corpus.txt
+bench/bench_results_*.json
+
+# Config backups produced by apply-config.ps1 / Strata
+*.bak
+*.bak-*
+
+# OS / editor noise
+Thumbs.db
+desktop.ini
+.qwen/
+.vscode/
+.idea/
