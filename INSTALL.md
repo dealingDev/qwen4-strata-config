@@ -37,6 +37,8 @@ strata --version
 ```
 
 Ожидается строка вида `strata 0.2.28 (build 0.1.75.1; python 3.12.15 ...)`.
+Если `strata` не найден: команда лежит в `{STRATA_HOME}\terminal\current\bin\strata.cmd` — добавь папку `bin` в PATH
+или используй полный путь (проверено на эталонной машине: `strata` резолвится именно туда).
 Движок (`strata-q4-lite`, ~613 МБ архив) установщик НЕ содержит — его скачает `strata launch` на шаге 3
 из подписанного фида (`https://github.com/Niko1221/Strata/releases/latest/download/strata-feed.json`, проверено в исходнике).
 Если хочешь поставить движок вручную: ассет `strata-q4-lite-0.1.75.1-windows-x86_64-cuda-cuda13.tar.gz`
@@ -62,6 +64,17 @@ strata --version
 https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/85a51187d937d87d799be9a10fa30732ee31432c/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf
 https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/85a51187d937d87d799be9a10fa30732ee31432c/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00002-of-00002.gguf
 https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/85a51187d937d87d799be9a10fa30732ee31432c/mmproj-BF16.gguf
+```
+
+Готовый блок скачивания (curl.exe встроен в Win11; `-C -` продолжает оборванную загрузку; подставь `{MODEL_DIR}`):
+
+```powershell
+New-Item -ItemType Directory -Force '{MODEL_DIR}' | Out-Null
+$rev = '85a51187d937d87d799be9a10fa30732ee31432c'
+$base = "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/$rev"
+curl.exe -L --retry 3 -C - -o '{MODEL_DIR}\Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf' "$base/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf"
+curl.exe -L --retry 3 -C - -o '{MODEL_DIR}\Qwen4-35B-A3B-UD-IQ4_XS-00002-of-00002.gguf' "$base/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00002-of-00002.gguf"
+curl.exe -L --retry 3 -C - -o '{MODEL_DIR}\mmproj-BF16.gguf' "$base/mmproj-BF16.gguf"
 ```
 
 Нюанс шарда 2: это PLE-таблица, **байт-в-байт одинаковая у всех квантов** (проверено в исходнике и локальным SHA-256).
@@ -141,6 +154,10 @@ Get-ChildItem "$env:LOCALAPPDATA\Strata\Strata-data\packs\qwen4-35b-a3b-custom-q
 
 Что наш конфиг добавляет поверх дефолтов launch: `vision.max_tokens 4096` (у launch нет такого флага; дефолт GPU-ридера 1024),
 алиас `qwen4-local`, `api_monitor true`, `--kv-resident 16384`, `--spec 2`, `--prefill 4096`, `--vram-reserve-mib 512`, `sampling.temperature 0.7`.
+
+Допущение (проверено на эталонной машине): data-folder Strata — дефолтный `{STRATA_HOME}\Strata-data`.
+Если ты менял папку данных в приложении, prepared/pack лежат в другом месте — `apply-config.ps1` об этом скажет
+(не найдёт артефакты); верни дефолт или поправь пути в шаблоне под свою установку.
 
 ### Шаг 5. Ежедневный запуск
 
