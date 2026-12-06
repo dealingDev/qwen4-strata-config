@@ -152,7 +152,8 @@ Get-ChildItem "$env:LOCALAPPDATA\Strata\Strata-data\packs\qwen4-35b-a3b-custom-q
 Откат: `& '{REPO_DIR}\config\apply-config.ps1' -ModelDir '{MODEL_DIR}' -Rollback` (вернёт свежайший бэкап).
 Предпросмотр без записи: добавь `-WhatIf`.
 
-Что наш конфиг добавляет поверх дефолтов launch: `vision.max_tokens 4096` (у launch нет такого флага; дефолт GPU-ридера 1024),
+Что наш конфиг добавляет поверх дефолтов launch: `vision.max_tokens 4096` (у `strata launch` флага токенов нет; дефолты
+setup.py — 1024 для GPU-ридера и 300 для CPU-ридера, зачем именно 4096 — TROUBLESHOOTING п.3),
 алиас `qwen4-local`, `api_monitor true`, `--kv-resident 16384`, `--spec 2`, `--prefill 4096`, `--vram-reserve-mib 512`, `sampling.temperature 0.7`.
 
 Допущение (проверено на эталонной машине): data-folder Strata — дефолтный `{STRATA_HOME}\Strata-data`.
@@ -165,11 +166,39 @@ Get-ChildItem "$env:LOCALAPPDATA\Strata\Strata-data\packs\qwen4-35b-a3b-custom-q
 & '{REPO_DIR}\scripts\start-strata-vision.ps1'
 ```
 
-Что делает: гасит llama-server / `strata launch` / владельца порта 8081 / процессы strata (два движка одновременно нельзя);
-чинит vision-ключи в конфиге (бэкап `.bak-auto`); поднимает `serve-vision.ps1` **в новом окне**; ждёт загрузку движка (WS > 12 ГБ);
-пробует `/health` с ретраями (40×3 с). **Окно serve не закрывать.**
+Что делает: чинит vision-ключи, гасит чужие движки, поднимает serve в новом окне, ждёт движок и `/health` (шаги — ниже). **Окно serve не закрывать.**
 
 После ребута: дай фону догрузиться или закрой его ДО запуска — иначе arena не влезет в RAM и будет просадка ×3 (TROUBLESHOOTING).
+
+**Как работает лаунчер (внутренняя механика).** Порядок ровно как в `scripts\start-strata-vision.ps1`:
+
+1. Проверяет run-конфиг (`Test-Path`; нет — выход с подсказкой прогонять `config\apply-config.ps1`) и мерит свободную RAM:
+   `< 16.25 GiB` — предупреждение, что движок может уйти в mmap и читать промпты ~×3 медленнее (TROUBLESHOOTING п.1).
+2. Правляет конфиг regex'ом: `"gpu": false` → `true` и `"max_tokens": <число>` → `4096` (параметр `-VisionMaxTokens`).
+   Это «любое число → 4096», а не «1024 → 4096»: после `strata launch` в `max_tokens` стоит дефолт setup.py
+   (`VISION` в setup.py: 1024 для GPU-ридера, 300 для CPU-ридера). Regex не привязан к блоку `vision` — он ищет ключ
+   `"gpu"` по всему файлу; в нашем конфиге под замену попадает только `vision.gpu` (верхнеуровневый `"gpu": 0` — число,
+   `"gpus_asked"` не совпадает из-за закрывающей кавычки).
+3. Если файл изменился — сохраняет бэкап `.bak-auto` и пишет новый конфиг (UTF-8 без BOM).
+4. Гасит всё, что мешает: `llama-server` и процессы `strata` / `strata-vision` / `strata-q4-lite` — по имени, независимо
+   от порта; отдельно — владельца порта 8081; плюс `strata launch --stop`.
+5. Поднимает `serve-vision.ps1` в **новом окне** (`powershell -NoExit`): внутри `strata serve --config <файл> --host
+   127.0.0.1 --port 8081 --parallel 1`, ключ — через `STRATA_API_KEY`.
+6. Ждёт загрузку движка (процесс `strata`/`strata-q4-lite` с рабочим набором > 12 ГБ, 120 проб × 3 с), потом пробует
+   `/health` с ретраями (40 × 3 с).
+
+**Важно:** окно serve **нельзя закрывать** — `strata serve` это foreground-процесс, сервер умирает вместе с терминалом
+(TROUBLESHOOTING п.5). Лаунчер и поднимает его отдельным окном, чтобы окно случайно не закрылось вместе с установочной
+сессией.
+
+**Почему не `strata launch`?**
+- `strata launch` прогоняет setup.py (`launch/runner.py`: «the model comes from setup.py in the app's own installer
+  mode»), а `vision` и `gpu` входят в `SETUP_KEYS` — «the run config's keys setup writes itself (and rewrites on every
+  setup run)». Значит vision-ключи возвращаются к дефолтам: на картах < ~23.5 ГБ (`IMAGES_GPU_ENCODER_MIN_VRAM_GB`)
+  `--vision yes` даёт CPU-ридер с cap 300 (у GPU-ридера дефолт 1024; наш конфиг поднимает до 4096 — TROUBLESHOOTING п.3);
+- `strata serve --config` при старте конфиг только читает; единственная запись в run-config со стороны serve — это
+  `POST /config` из панели Settings (она трогает лишь 18 своих ключей, vision не трогает; TROUBLESHOOTING п.4);
+- разница: `launch` = setup + serve, `serve` = только serve.
 
 ### Шаг 6. Проверка
 

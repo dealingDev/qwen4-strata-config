@@ -66,6 +66,12 @@ Strata — GitHub `Niko1221/Strata`, релиз `v0.2.28`. Точные ссыл
    — Strata сам скачает движок и **автоматически сгенерирует** prepared-артефакты (trunk-view, pack, expert-profile; ~20.7 ГБ, «несколько минут» по исходнику). Затем `strata launch --stop`.
 4. `config\apply-config.ps1 -ModelDir "{MODEL_DIR}"` — наш конфиг поверх (бэкап + откат есть).
 5. Каждый день: `scripts\start-strata-vision.ps1` (окно serve **не закрывать**), проверка `scripts\sanity-check.ps1`.
+   **Важно про vision:**
+   - веб-панель Settings **не показывает** vision-настройки (GPU-ридер, cap токенов): там только 18 ключей run-config,
+     и те применяются со следующего старта, не на лету;
+   - управлять vision — только лаунчером (этот пункт) либо правкой run-config (пункт 4, `config\apply-config.ps1`);
+     повторный `strata launch` сбрасывает vision-ключи обратно;
+   - подробнее: [`TROUBLESHOOTING.md`](TROUBLESHOOTING.md) раздел 4 (и раздел 3 — про сброс ключей).
 6. Cline: [`cline.md`](cline.md).
 
 ## Главная грабля (прочитай до запуска)

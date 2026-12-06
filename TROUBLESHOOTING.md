@@ -43,30 +43,82 @@ Strata и llama.cpp одновременно НЕ запускать: оба б�
 ## 3. `strata launch` сбрасывает vision-ключи
 
 Vision-ключами (`vision.gpu`, `vision.max_tokens`) владеет setup.py: любой повторный `strata launch` перезаписывает их
-своими дефолтами (на картах <24 ГБ дефолт — CPU-ридер, cap 1024). Поэтому:
+своими дефолтами (на картах < 23.5 ГБ `--vision yes` даёт CPU-ридер, у него дефолт cap 300; у GPU-ридера — 1024). Поэтому:
 - первичная настройка — один раз launch с флагами (INSTALL.md шаг 3) или setup.py;
 - ежедневный запуск — только `scripts\start-strata-vision.ps1` (внутри `strata serve --config`, launch не трогает конфиг);
 - лаунчер дополнительно чинит `max_tokens`/`gpu` regex'ом с бэкапом `.bak-auto`;
-- если launch всё же запустили — прогнать `config\apply-config.ps1` и лаунчер заново.
+- если launch всё же запустили — прогнать `config\apply-config.ps1` и лаунчер заново;
+- через веб-панель Settings эти ключи не достать вообще — см. п.4.
 
-## 4. Окно serve закрывается = сервер умирает
+**Почему cap важен для скриншотов.** `vision.max_tokens` — потолок, во сколько image-токенов обходится одна картинка
+(`setup.py`: «the most image tokens a picture becomes»); сервер передаёт его ридеру как `--max-tokens`
+(`Vision.token_limit` / `reader_args` в `serve/server.py`). Дефолты: **GPU-ридер 1024**, **CPU-ридер 300**
+(`VISION` в setup.py, `Vision.DEFAULT_MAX_TOKENS` в serve). Наш конфиг поднимает cap до **4096**, и замер сделан именно
+с ним: скриншот 3640×1920 занимает ~4096 image-токенов (`prompt_tokens` 4117, BENCH.md). При дефолтных 300/1024 той же
+картинке достаётся в 4–13 раз меньше токенов, и мелкий текст на скриншотах читается с артефактами.
+**Не доказано:** причинная связь «cap → ушли артефакты» A/B-замером (паритет по дословности мелкого текста в репо не
+подтверждён, README); встречная цена — setup.py прямо предупреждает, что больший cap требует больше VRAM и контекста
+на картинку, а на CPU-ридере ещё и замедляет энкодинг.
+
+## 4. Веб-панель не управляет vision-настройками
+
+**Симптом:** в веб-интерфейсе Settings (About → Settings) видны только 18 ключей из `serve/runconfig.EDITABLE`.
+`vision.gpu` и `vision.max_tokens` среди них **нет** — GPU-ридер и cap токенов через браузер не поднять.
+
+**Причина (проверено по исходникам 0.2.28, `serve/runconfig.py`):** `EDITABLE` — закрытый список, ровно 18 строк:
+`sampling.temperature` / `sampling.top_p` / `sampling.top_k` / `sampling.min_p`, `reasoning_budget_tokens`,
+`fit_max_tokens`, `anthropic_thinking`, `effort_position`, `slot_cache_mib`, `conversation_cache_gb`, `aliases`,
+`idle_unload_s`, `mtp`, `lazy_load`, `engine_silence_s`, `api_monitor`, `open_browser`, `vram_reserve_mib`.
+Всё остальное в файле — ключи setup.py, сетевые и безопасные (`host`, `api_key`, `cors_origins`, `trusted_origins`,
+`allowed_hosts`), MCP-серверы, `before_load`, ненужные sampling-ключи — панель не показывает и не меняет.
+Не-списочный ключ отбивается до записи: `check()` кидает `'vision.gpu' cannot be changed here (only the keys the
+Settings view lists)`, поэтому и `POST /config` напрямую (curl с api_key) vision не включит — не только UI.
+
+**Важно: панель НЕ сбрасывает vision** (в отличие от `strata launch`, п.3). `apply()` делает глубокую копию конфига и
+трогает только названные ключи, прежний файл сохраняется как `strata-<model>.json.bak` (`.bak` перезаписывается каждой
+правкой — откат только на один шаг назад). Единственное место, где панель заглядывает в блок `vision` — чтобы отказать:
+`lazy_load: true` не принимают, если vision в конфиге есть («lazy loading is text-only, and this model reads images»).
+
+**Вторая неочевидность: правки панели — не runtime.** Они пишутся в run-config, а сервер читает конфиг при старте,
+значит изменение действует «from the next start» (сервер сам пишет это в лог). `/config` требует api_key и отсутствие
+чужого Origin (страница с другого сайта не сможет; клиент без Origin — сможет).
+
+**Решение (только конфиг):**
+- лаунчер `scripts\start-strata-vision.ps1` — рекомендуется (правит `gpu`/`max_tokens` regex'ом, бэкап `.bak-auto`);
+- либо `config\apply-config.ps1` / ручная правка `%LOCALAPPDATA%\Strata\install\strata-<model>.json`, потом рестарт.
+
+**Проверка (не глазами в вебке):** после лаунчера открой `http://127.0.0.1:8081/` → Settings — vision-ключей там не
+будет, это норма, а не поломка. Судить — по логу движка и по факту:
+- GPU-ридер: `strata-vision: own tower (qwen3vl_merger, 27 layers, width 1152) loaded in 0.9 s, on the GPU`
+  и `strata-vision: warmed up at 4096 image tokens in ... s, 1156 MiB of GPU memory` — число в этой строке и есть
+  применившийся cap (4096 = наш конфиг; 1024/300 = дефолты setup.py, правка не дошла);
+- CPU-ридер (деградация): `... loaded in 0.9 s, on the CPU, 8 threads`;
+- запрос с картинкой: тёплый энкодер ~0.09 с (замер в BENCH.md) против ~141 с на CPU-ридере (мой замер, в BENCH.md
+  не зафиксирован).
+
+**Ошибки:**
+- после `strata launch` vision упал до CPU-ридера (~141 с) → прогнать `config\apply-config.ps1` и лаунчер заново (п.3);
+- правка в Settings не подействовала сразу → рестарт сервера, конфиг читается на старте;
+- хочешь управлять vision через веб → в текущей версии Strata 0.2.28 это невозможно.
+
+## 5. Окно serve закрывается = сервер умирает
 
 `strata serve` — foreground: умирает вместе с терминалом. Окно, которое поднял лаунчер (`-NoExit`), не закрывать.
 Случай «сервер умер без следов» (ни python, ни движка, порты пустые, лог обрывается на статистике последнего запроса,
 ни stopping ни crash) у нас был один раз — причина НЕ установлена. Если повторится при заведомо открытом окне:
 читать лог через FileShare ReadWrite, смотреть Windows Event Log на предмет kill/краша.
 
-## 5. `/health` показывает down на холодном старте
+## 6. `/health` показывает down на холодном старте
 
 `/health` всегда 200 БЕЗ авторизации, когда HTTP поднят; на холодном старте порт ещё не слушает.
 Одиночная проба без ретрая врёт «down» при живом сервере. В лаунчере ретрай 40×3 с (~120 с). В своих скриптах — тоже ретраи.
 
-## 6. Лог: путь и чтение
+## 7. Лог: путь и чтение
 
 - Путь: `%LOCALAPPDATA%\Strata\install\strata-<model>.log` (НЕ `.json.log`). Движок держит файл открытым.
 - Читать: `[IO.File]::Open($p,'Open','Read','ReadWrite')` + StreamReader UTF8. `ReadAllLines`/`Get-Content` кидает IOException.
 
-## 7. `/metrics` vs `/api/requests` — два пространства ID
+## 8. `/metrics` vs `/api/requests` — два пространства ID
 
 - `/api/requests` (нужен `api_monitor: true` + авторизация): список newest-first, время `started_at`, usage/timings/state/http_status
   есть прямо в списке; `?id=<серверный id>` — полная запись (input, output, reasoning, response, usage, timings).
@@ -77,7 +129,7 @@ Vision-ключами (`vision.gpu`, `vision.max_tokens`) владеет setup.p
 - **ДВА пространства ID:** один и тот же запрос имеет разные id в `/api/requests` и `/metrics`.
   Тело запроса брать ТОЛЬКО по id из `/api/requests`. `/metrics` может отдавать предыдущую строку запроса — брать по max time и сверять output_tokens с usage.
 
-## 8. Ловушки PowerShell 5.1
+## 9. Ловушки PowerShell 5.1
 
 - `Get-Content -Raw` ломает UTF-8 без BOM → `[IO.File]::ReadAllText($p,[Text.Encoding]::UTF8)`;
   писать `[IO.File]::WriteAllText($p,$s,(New-Object Text.UTF8Encoding($false)))`.
@@ -91,7 +143,7 @@ Vision-ключами (`vision.gpu`, `vision.max_tokens`) владеет setup.p
 - `Start-Process -Verb RunAs -Wait` может вернуться раньше, чем elevated-процесс дописал файл → опрашивать файл-маркер.
 - Нативные команды (bcdedit, git) не бросают исключение на ненулевой код → проверять `$LASTEXITCODE`.
 
-## 9. BSOD HYPERVISOR_ERROR 0x20001 — ОПЦИОНАЛЬНО, не шаг установки
+## 10. BSOD HYPERVISOR_ERROR 0x20001 — ОПЦИОНАЛЬНО, не шаг установки
 
 > **Предупреждение:** отключение VBS/HVCI снимает защиту ядра (Credential Guard и др.) и ломает WSL2/Hyper-V/Docker.
 > Это осознанный tradeoff, а не рекомендация по умолчанию. Делай только если ловишь точно такой же BSOD и понимаешь цену.
@@ -108,13 +160,13 @@ Vision-ключами (`vision.gpu`, `vision.max_tokens`) владеет setup.p
 Перед любыми правками BCD делай бэкап (`bcdedit /export`) и храни его вне репо.
 Если у тебя Docker/WSL2 нужны — этот путь не подходит; ищи другие причины (драйверы, BIOS, EXPO).
 
-## 10. llama.cpp-эталон: странности бенча (не расследованы)
+## 11. llama.cpp-эталон: странности бенча (не расследованы)
 
 - 80k-таргет отсутствовал в прогоне (причина не установлена).
 - На 24k/40k llama генерил 17–25 токенов вместо 128 (ранний стоп; причина не установлена).
 Медианы decode при этом считались по фактическим токенам. Если повторяешь бенч — учти.
 
-## 11. Прочее
+## 12. Прочее
 
 - `strata launch --help` — справочник флагов; `strata models list` — обнаруженные run-config'и; `strata doctor` — read-only инвентарь.
 - Веб-чат Strata: ключ вводится один раз (About → Settings → API key); монитор — `/api-monitor` (только при `api_monitor: true`).

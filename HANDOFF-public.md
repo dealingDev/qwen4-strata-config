@@ -77,7 +77,7 @@ it does not give bit-for-bit the same text, STRATA_ADAPT_FETCH=0 turns it off):
 HC_UPMIX Q80_ROWS1 EXP_MODE SIDE_MIXER DEQUANT_SIDE QFUSE LFUSE PLE_COMPACT PLE_COPY_STREAM PREFILL_CPU_SHARE_NT PREFILL_NVFP4 ADAPT_FETCH».
 На другой GPU набор переключателей/сборка движка другие — цифры могут отличаться.
 
-## Стабильность и BSOD (кратко; подробности — TROUBLESHOOTING п.9)
+## Стабильность и BSOD (кратко; подробности — TROUBLESHOOTING п.10)
 
 - 3 BSOD HYPERVISOR_ERROR 0x20001, Arg1=0x28 (I/O MMU), 2 из 3 в простое; класс совпадает с открытым microsoft/WSL#40732
   (Blackwell + VBS). Гипервизор/VBS/HVCI отключены (Docker не использовался) — load-тест 12/12 после.
@@ -95,5 +95,5 @@ HC_UPMIX Q80_ROWS1 EXP_MODE SIDE_MIXER DEQUANT_SIDE QFUSE LFUSE PLE_COMPACT PLE_
 
 ## Ловушки PS 5.1
 
-См. TROUBLESHOOTING п.8 (UTF-8 без BOM, RawContentStream, here-string, `} else {`, CIM слитно, FileShare ReadWrite,
+См. TROUBLESHOOTING п.9 (UTF-8 без BOM, RawContentStream, here-string, `} else {`, CIM слитно, FileShare ReadWrite,
 $LASTEXITCODE, RunAs-маркеры, commit free).

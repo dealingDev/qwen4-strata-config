@@ -25,7 +25,7 @@ native tool calls исполняются (`run_commands`, `read_files`, `search_
 - Per-request можно гасить thinking: `"reasoning_effort": "off"` в теле запроса (так делает бенч).
 - Контекст: серверный ctx 131072; занятость текущего чата видна по `prompt_tokens` запроса
   (отдельного счётчика занятости в UI Strata нет — дизайн).
-- Отладка запросов: `/api/requests` (серверные id! у стрим-записей нет поля `response` — см. TROUBLESHOOTING п.7).
+- Отладка запросов: `/api/requests` (серверные id! у стрим-записей нет поля `response` — см. TROUBLESHOOTING п.8).
 
 ## Troubleshooting
 
